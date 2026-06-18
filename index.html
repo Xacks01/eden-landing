@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDEN | Hardware-Agnostic Greenhouse Intelligence Platform</title>
+  <meta name="description" content="Optimize greenhouse yields without high upfront CapEx. Eden turns cheap, off-the-shelf sensors into instant, actionable visual alerts.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: "rgb(var(--color-primary) / <alpha-value>)",
+            'on-primary': "rgb(var(--color-on-primary) / <alpha-value>)",
+            background: "rgb(var(--color-background) / <alpha-value>)",
+            'on-background': "rgb(var(--color-on-background) / <alpha-value>)",
+            surface: "rgb(var(--color-surface) / <alpha-value>)",
+            'on-surface': "rgb(var(--color-on-surface) / <alpha-value>)",
+            'surface-variant': "rgb(var(--color-surface-variant) / <alpha-value>)",
+            'on-surface-variant': "rgb(var(--color-on-surface-variant) / <alpha-value>)",
+            outline: "rgb(var(--color-outline) / <alpha-value>)",
+            'outline-variant': "rgb(var(--color-outline-variant) / <alpha-value>)",
+            tertiary: "rgb(var(--color-tertiary) / <alpha-value>)",
+            'on-tertiary': "rgb(var(--color-on-tertiary) / <alpha-value>)",
+            eden: {
+              dark: "rgb(var(--color-background) / <alpha-value>)",
+              card: "rgb(var(--color-surface) / <alpha-value>)",
+              light: "rgb(var(--color-surface-variant) / <alpha-value>)",
+              green: "rgb(var(--color-primary) / <alpha-value>)",
+              accent: "rgb(var(--color-tertiary) / <alpha-value>)",
+              text: "rgb(var(--color-on-surface) / <alpha-value>)",
+              muted: "rgb(var(--color-on-surface-variant) / <alpha-value>)",
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <!-- CSS Custom Properties & Animations -->
+  <style type="text/css">
+    :root {
+      /* M3 Organic Light Palette */
+      --color-primary: 27 109 58;         /* #1b6d3a (Organic Green) */
+      --color-on-primary: 255 255 255;   /* #ffffff */
+      --color-background: 252 253 247;   /* #fcfdf7 (Soft Off-White) */
+      --color-on-background: 26 28 24;   /* #1a1c18 */
+      --color-surface: 244 246 238;      /* #f4f6ee (Soft Sage Surface) */
+      --color-on-surface: 26 28 24;      /* #1a1c18 */
+      --color-surface-variant: 225 228 218; /* #e1e4da (Soft Outline Surface) */
+      --color-on-surface-variant: 68 72 63;  /* #44483f (Muted Sage) */
+      --color-outline: 116 121 110;      /* #74796e */
+      --color-outline-variant: 196 200 188; /* #c4c8bc */
+      --color-tertiary: 56 101 103;      /* #386567 (Teal Accent) */
+      --color-on-tertiary: 255 255 255;  /* #ffffff */
+    }
+
+    .dark {
+      /* M3 Organic Dark Palette */
+      --color-primary: 74 200 115;       /* #4ac873 (Luminous Tech Green) */
+      --color-on-primary: 0 57 21;       /* #003915 */
+      --color-background: 13 18 15;      /* #0d120f (Deep Canopy Dark) */
+      --color-on-background: 226 227 221;/* #e2e3dd */
+      --color-surface: 20 27 23;         /* #141b17 (Deep Forest Surface) */
+      --color-on-surface: 226 227 221;   /* #e2e3dd */
+      --color-surface-variant: 42 49 43; /* #2a312b */
+      --color-on-surface-variant: 193 201 190; /* #c1c9be (Muted Green-Gray) */
+      --color-outline: 139 147 137;      /* #8b9389 */
+      --color-outline-variant: 65 73 65; /* #414941 */
+      --color-tertiary: 147 216 220;     /* #93d8dc (Luminous Teal Accent) */
+      --color-on-tertiary: 5 53 56;      /* #053538 */
+    }
+
+    /* Custom Gradients & Backdrops */
+    .bg-mesh-glow {
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(var(--color-primary) / 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(var(--color-tertiary) / 0.15) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(var(--color-primary) / 0.05) 0px, transparent 50%);
+    }
+
+    .glassmorphism {
+      background: rgba(var(--color-surface) / 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Pulse animations */
+    @keyframes pulse-glow {
+      0%, 100% {
+        box-shadow: 0 0 15px 0px rgba(var(--color-primary) / 0.4);
+      }
+      50% {
+        box-shadow: 0 0 25px 5px rgba(var(--color-primary) / 0.6);
+      }
+    }
+
+    .animate-pulse-glow {
+      animation: pulse-glow 3s infinite ease-in-out;
+    }
+
+    /* Custom Code Highlighter Styles */
+    .code-key { color: #86d795; }
+    .code-string { color: #a1ced0; }
+    .code-number { color: #f59e0b; }
+    .code-brace { color: #e2e3dd; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgb(var(--color-background));
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgb(var(--color-surface-variant));
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--color-outline));
+    }
+    
+    /* Scrollbar utility */
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-sans transition-colors duration-300 antialiased bg-mesh-glow min-h-screen flex flex-col selection:bg-primary/20 selection:text-primary overflow-x-hidden">
+
+  <!-- ==================== 1. NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 w-full border-b border-outline-variant/30 glassmorphism transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo / Name -->
+      <a href="#" class="flex items-center space-x-3 group" aria-label="Eden Homepage">
+        <img id="logo-img" src="assets/eden-logo-dark-mode.png" alt="Eden Logo" class="h-9 w-auto object-contain transition-all duration-300 group-hover:scale-105">
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
+        <a href="#features" class="text-on-background/80 hover:text-primary transition-colors py-2 relative group">
+          Features
+          <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
+        </a>
+        <button onclick="openApiDocs()" class="text-on-background/80 hover:text-primary transition-colors py-2 relative group text-left">
+          API Docs
+          <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
+        </button>
+        <a href="#pricing" class="text-on-background/80 hover:text-primary transition-colors py-2 relative group">
+          Pricing
+          <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
+        </a>
+      </nav>
+
+      <!-- Theme Switcher & Action CTAs -->
+      <div class="flex items-center space-x-4">
+        <!-- Theme Toggle Switch -->
+        <button id="theme-toggle" class="p-2.5 rounded-full hover:bg-surface-variant/50 border border-outline-variant/20 text-on-background/80 hover:text-primary transition-all duration-200" aria-label="Toggle dark/light mode">
+          <i data-lucide="sun" id="theme-sun-icon" class="hidden h-5 w-5"></i>
+          <i data-lucide="moon" id="theme-moon-icon" class="h-5 w-5"></i>
+        </button>
+
+        <!-- Primary CTA Pill -->
+        <a href="#waitlist" class="hidden sm:inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary/95 font-semibold px-6 py-2.5 rounded-full transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-primary/20 hover:scale-[1.02] text-sm tracking-wide">
+          Join Waitlist
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-on-background hover:bg-surface-variant/50 transition-colors" aria-label="Open navigation menu">
+          <i data-lucide="menu" class="h-6 w-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden md:hidden absolute top-20 left-0 w-full border-b border-outline-variant/30 bg-background/95 backdrop-blur-lg flex flex-col py-6 px-6 space-y-4 shadow-xl transition-all duration-300">
+      <a href="#features" class="mobile-nav-link text-lg font-medium py-2 border-b border-outline-variant/10 text-on-background/80 hover:text-primary">Features</a>
+      <button onclick="openApiDocs()" class="mobile-nav-link text-left text-lg font-medium py-2 border-b border-outline-variant/10 text-on-background/80 hover:text-primary">API Docs</button>
+      <a href="#pricing" class="mobile-nav-link text-lg font-medium py-2 border-b border-outline-variant/10 text-on-background/80 hover:text-primary">Pricing</a>
+      <a href="#waitlist" class="mobile-nav-link flex items-center justify-center bg-primary text-on-primary font-semibold py-3 rounded-full text-center shadow-md">
+        Join Waitlist
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow">
+    
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section class="relative min-h-[calc(100vh-5rem)] flex items-center py-16 lg:py-24 px-6 overflow-hidden">
+      <!-- Ambient Glow Spotlights -->
+      <div class="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-primary/10 blur-[100px] pointer-events-none"></div>
+      <div class="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 rounded-full bg-tertiary/10 blur-[100px] pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10 w-full">
+        
+        <!-- Left Text Content -->
+        <div class="lg:col-span-7 space-y-8 text-left">
+          <div class="inline-flex items-center space-x-2 bg-primary/10 border border-primary/20 px-4.5 py-1.5 rounded-full text-xs font-semibold text-primary tracking-wide uppercase">
+            <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+            <span>Hardware-Agnostic Intelligence</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight leading-[1.1] text-on-background">
+            Optimize Greenhouse Yields <span class="bg-gradient-to-r from-primary via-primary/80 to-tertiary bg-clip-text text-transparent">Without the High Upfront CapEx.</span>
+          </h1>
+
+          <p class="text-lg sm:text-xl text-on-background/85 leading-relaxed font-normal max-w-2xl">
+            The hardware-agnostic intelligence platform that turns data from cheap, off-the-shelf sensors into instant, actionable visual alerts.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4">
+            <a href="#waitlist" class="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary/95 font-semibold px-8 py-4 rounded-full text-base tracking-wide transition-all duration-300 shadow-lg hover:shadow-primary/20 hover:scale-[1.02]">
+              Join Waitlist
+            </a>
+            <a href="https://eden-x278-k28is1qdc-muhammad-zakariya-ibrahims-projects.vercel.app/reports" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center border-2 border-outline-variant hover:border-primary text-on-background hover:text-primary font-semibold px-8 py-4 rounded-full text-base tracking-wide transition-all duration-300 hover:bg-surface/30">
+              Try Live Demo
+              <i data-lucide="arrow-up-right" class="ml-2 h-5 w-5"></i>
+            </a>
+          </div>
+
+          <!-- Quick trust badges -->
+          <div class="pt-8 border-t border-outline-variant/20 grid grid-cols-3 gap-4 text-xs font-medium text-on-background/60">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="check" class="h-4.5 w-4.5 text-primary"></i>
+              <span>Zero Vendor Lock-in</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="check" class="h-4.5 w-4.5 text-primary"></i>
+              <span>Real-Time Ingestion</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="check" class="h-4.5 w-4.5 text-primary"></i>
+              <span>Instant Alerts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Mockup Dashboard -->
+        <div class="lg:col-span-5 w-full">
+          <div class="relative group">
+            <!-- Glow background effect -->
+            <div class="absolute -inset-1.5 bg-gradient-to-r from-primary to-tertiary rounded-2xl opacity-25 group-hover:opacity-45 blur-lg transition duration-500"></div>
+            
+            <!-- Dashboard Card Mockup -->
+            <div class="relative rounded-2xl border border-outline-variant/30 glassmorphism p-6 sm:p-7 shadow-2xl transition-all duration-300 hover:scale-[1.01]">
+              <!-- Header info of card -->
+              <div class="flex items-center justify-between pb-6 border-b border-outline-variant/20">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <i data-lucide="sprout" class="h-5 w-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-on-background text-base">Tunnel 03-Alpha</h3>
+                    <p class="text-xs text-on-background/60">Commercial Greenhouse</p>
+                  </div>
+                </div>
+                <!-- Status tag -->
+                <div class="flex items-center space-x-1.5 bg-primary/10 px-3 py-1 rounded-full text-xs font-semibold text-primary">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+                  <span>LIVE FEED</span>
+                </div>
+              </div>
+
+              <!-- Real-time metrics grid -->
+              <div class="grid grid-cols-2 gap-4 pt-6">
+                
+                <!-- CO2 Card -->
+                <div class="col-span-2 sm:col-span-1 p-4 rounded-xl bg-surface border border-outline-variant/10 hover:border-primary/30 transition-all duration-200 group/metric cursor-pointer">
+                  <div class="flex items-center justify-between text-on-background/60 mb-2">
+                    <span class="text-xs font-medium uppercase tracking-wider">Ambient CO2</span>
+                    <i data-lucide="wind" class="h-4.5 w-4.5 group-hover/metric:text-primary transition-colors"></i>
+                  </div>
+                  <div class="flex items-baseline space-x-1">
+                    <span id="metric-co2" class="text-2xl font-bold font-display tracking-tight text-on-surface">420</span>
+                    <span class="text-xs text-on-background/60 font-medium">ppm</span>
+                  </div>
+                  <div class="flex items-center space-x-1.5 mt-2 text-xs font-medium text-primary">
+                    <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
+                    <span>Optimal level</span>
+                  </div>
+                </div>
+
+                <!-- Temperature Card -->
+                <div class="col-span-2 sm:col-span-1 p-4 rounded-xl bg-surface border border-outline-variant/10 hover:border-primary/30 transition-all duration-200 group/metric cursor-pointer">
+                  <div class="flex items-center justify-between text-on-background/60 mb-2">
+                    <span class="text-xs font-medium uppercase tracking-wider">Air Temp</span>
+                    <i data-lucide="thermometer" class="h-4.5 w-4.5 group-hover/metric:text-primary transition-colors"></i>
+                  </div>
+                  <div class="flex items-baseline space-x-1">
+                    <span id="metric-temp" class="text-2xl font-bold font-display tracking-tight text-on-surface">28.4</span>
+                    <span class="text-xs text-on-background/60 font-medium">°C</span>
+                  </div>
+                  <div id="metric-temp-status" class="flex items-center space-x-1.5 mt-2 text-xs font-medium text-amber-500">
+                    <i data-lucide="alert-triangle" class="h-3.5 w-3.5"></i>
+                    <span>Exceeding Limit</span>
+                  </div>
+                </div>
+
+                <!-- Humidity Card -->
+                <div class="col-span-1 p-4 rounded-xl bg-surface border border-outline-variant/10 hover:border-primary/30 transition-all duration-200 group/metric cursor-pointer">
+                  <div class="flex items-center justify-between text-on-background/60 mb-2">
+                    <span class="text-xs font-medium uppercase tracking-wider">Humidity</span>
+                    <i data-lucide="droplet" class="h-4.5 w-4.5 group-hover/metric:text-primary transition-colors"></i>
+                  </div>
+                  <div class="flex items-baseline space-x-1">
+                    <span id="metric-humidity" class="text-2xl font-bold font-display tracking-tight text-on-surface">62</span>
+                    <span class="text-xs text-on-background/60 font-medium">%</span>
+                  </div>
+                  <div class="flex items-center space-x-1.5 mt-2 text-xs font-medium text-primary">
+                    <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
+                    <span>Stable</span>
+                  </div>
+                </div>
+
+                <!-- Soil pH Card -->
+                <div class="col-span-1 p-4 rounded-xl bg-surface border border-outline-variant/10 hover:border-primary/30 transition-all duration-200 group/metric cursor-pointer">
+                  <div class="flex items-center justify-between text-on-background/60 mb-2">
+                    <span class="text-xs font-medium uppercase tracking-wider">Soil pH</span>
+                    <i data-lucide="file-text" class="h-4.5 w-4.5 group-hover/metric:text-primary transition-colors"></i>
+                  </div>
+                  <div class="flex items-baseline space-x-1">
+                    <span id="metric-ph" class="text-2xl font-bold font-display tracking-tight text-on-surface">6.5</span>
+                    <span class="text-xs text-on-background/60 font-medium">pH</span>
+                  </div>
+                  <div class="flex items-center space-x-1.5 mt-2 text-xs font-medium text-primary">
+                    <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
+                    <span>Target</span>
+                  </div>
+                </div>
+
+                <!-- Soil NPK (Nitrogen) Card -->
+                <div class="col-span-2 p-4 rounded-xl bg-surface border border-outline-variant/10 hover:border-primary/30 transition-all duration-200 group/metric cursor-pointer">
+                  <div class="flex items-center justify-between text-on-background/60 mb-2">
+                    <span class="text-xs font-medium uppercase tracking-wider">Soil Nitrogen (N)</span>
+                    <i data-lucide="leaf" class="h-4.5 w-4.5 group-hover/metric:text-primary transition-colors"></i>
+                  </div>
+                  <div class="flex items-baseline space-x-1">
+                    <span id="metric-n" class="text-2xl font-bold font-display tracking-tight text-on-surface">45</span>
+                    <span class="text-xs text-on-background/60 font-medium">mg/kg</span>
+                  </div>
+                  <div class="flex items-center space-x-1.5 mt-2 text-xs font-medium text-primary">
+                    <i data-lucide="activity" class="h-3.5 w-3.5"></i>
+                    <span>NPK Feed Cycle Active</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Animated Alert Banner inside Mockup -->
+              <div id="mock-alert-banner" class="mt-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start space-x-3 text-xs text-amber-500 animate-pulse-glow">
+                <i data-lucide="alert-circle" class="h-5 w-5 mt-0.5 flex-shrink-0"></i>
+                <div>
+                  <span class="font-bold uppercase tracking-wider block mb-0.5">High Temperature Warning</span>
+                  <span>Air Temperature exceeds 28°C threshold. Automated override ventilation sequence initiated.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 3. THE VALUE PIPELINE SECTION ==================== -->
+    <section id="features" class="py-24 px-6 border-t border-outline-variant/20 relative">
+      <div class="max-w-7xl mx-auto">
+        
+        <!-- Section Header -->
+        <div class="max-w-3xl mx-auto text-center mb-20 space-y-4">
+          <span class="text-xs font-bold text-primary uppercase tracking-widest bg-primary/10 px-4 py-1.5 rounded-full">Telemetry Workflow</span>
+          <h2 class="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-on-background">
+            How Data Flows Through Eden
+          </h2>
+          <p class="text-base sm:text-lg text-on-background/70">
+            A secure, latency-free pathway that frees growers from proprietary lock-in. Track the telemetry stream from sensor terminal to actionable screen logic.
+          </p>
+        </div>
+
+        <!-- 3-Step Pipeline Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+          
+          <!-- Connective dashed line for desktop -->
+          <div class="hidden md:block absolute top-[4.5rem] left-[15%] right-[15%] h-[2px] border-t-2 border-dashed border-outline-variant/40 z-0"></div>
+
+          <!-- Step 1: Open Ingest -->
+          <div class="relative z-10 flex flex-col items-center text-center space-y-5 p-6 md:p-8 rounded-2xl bg-surface border border-outline-variant/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 group">
+            <div class="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shadow-inner relative group-hover:scale-110 transition-transform duration-300">
+              <span class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">1</span>
+              <i data-lucide="radio" class="h-7 w-7"></i>
+            </div>
+            <h3 class="text-xl font-display font-bold text-on-surface">Open Ingest (Input)</h3>
+            <p class="text-sm text-on-surface-variant leading-relaxed">
+              Purchase standard, off-the-shelf industrial sensors (RS485/Modbus) on the open market for under $150. Break free from expensive proprietary hardware lock-in.
+            </p>
+          </div>
+
+          <!-- Step 2: Cloud Analytics -->
+          <div class="relative z-10 flex flex-col items-center text-center space-y-5 p-6 md:p-8 rounded-2xl bg-surface border border-outline-variant/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 group">
+            <div class="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shadow-inner relative group-hover:scale-110 transition-transform duration-300">
+              <span class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">2</span>
+              <i data-lucide="cpu" class="h-7 w-7"></i>
+            </div>
+            <h3 class="text-xl font-display font-bold text-on-surface">Cloud Analytics (Processing)</h3>
+            <p class="text-sm text-on-surface-variant leading-relaxed">
+              Our flexible, hardware-agnostic cloud API ingests incoming telemetry streams with zero data lag and high-margin cloud pipeline scaling.
+            </p>
+          </div>
+
+          <!-- Step 3: Actionable Alerts -->
+          <div class="relative z-10 flex flex-col items-center text-center space-y-5 p-6 md:p-8 rounded-2xl bg-surface border border-outline-variant/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 group">
+            <div class="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shadow-inner relative group-hover:scale-110 transition-transform duration-300">
+              <span class="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">3</span>
+              <i data-lucide="bell-ring" class="h-7 w-7"></i>
+            </div>
+            <h3 class="text-xl font-display font-bold text-on-surface">Actionable Alerts (Output)</h3>
+            <p class="text-sm text-on-surface-variant leading-relaxed">
+              Receive immediate visual alert overrides across an intuitive frontend interface before micro-climate fluctuations cause crop failure.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 4. TECHNICAL TRANSPARENCY & API PREVIEW ==================== -->
+    <section id="api" class="py-24 px-6 bg-surface/50 border-t border-b border-outline-variant/20 relative">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        
+        <!-- Left Column: Copy & Link -->
+        <div class="lg:col-span-6 space-y-6">
+          <span class="text-xs font-bold text-tertiary uppercase tracking-widest bg-tertiary/10 px-4 py-1.5 rounded-full">Developer-First Architecture</span>
+          <h2 class="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-on-background">
+            Built for Open Hardware Integration
+          </h2>
+          <p class="text-base sm:text-lg text-on-background/70 leading-relaxed">
+            Any standard 4G RTU or ESP32 edge gateway can wire up to Eden in minutes. We provide standard REST and MQTT interfaces designed for seamless telemetry ingestion without complex edge firmware requirements.
+          </p>
+          
+          <!-- Docs Text Link -->
+          <div class="pt-2">
+            <button onclick="openApiDocs()" class="inline-flex items-center text-primary hover:text-primary/80 font-bold group text-base text-left">
+              Explore Developer Docs
+              <i data-lucide="arrow-right" class="ml-2 h-5 w-5 transform transition-transform group-hover:translate-x-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Code Editor Box -->
+        <div class="lg:col-span-6 w-full">
+          <div class="w-full rounded-xl bg-[#1e1e1e] border border-neutral-800 shadow-2xl overflow-hidden font-mono text-sm leading-relaxed">
+            
+            <!-- Window Bar -->
+            <div class="bg-[#2d2d2d] px-4 py-3 flex items-center justify-between border-b border-neutral-800">
+              <div class="flex items-center space-x-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                <span class="text-neutral-400 text-xs ml-3 font-medium select-none">telemetry_payload.json</span>
+              </div>
+              
+              <!-- Copy button -->
+              <button onclick="copyCode()" class="flex items-center space-x-1.5 text-neutral-400 hover:text-white text-xs bg-neutral-800 hover:bg-neutral-700 px-3 py-1.5 rounded-md transition-all duration-200">
+                <i data-lucide="copy" class="h-3.5 w-3.5" id="copy-icon"></i>
+                <span id="copy-btn-text">Copy JSON</span>
+              </button>
+            </div>
+
+            <!-- Code display block -->
+            <div class="p-6 overflow-x-auto text-[#e2e3dd]">
+              <pre id="code-content"><span class="code-brace">{</span>
+  <span class="code-key">"device_id"</span>: <span class="code-string">"tunnel-03-alpha"</span>,
+  <span class="code-key">"ambient_metrics"</span>: <span class="code-brace">{</span>
+    <span class="code-key">"temperature_c"</span>: <span id="code-temp" class="code-number">28.4</span>,
+    <span class="code-key">"co2_ppm"</span>: <span id="code-co2" class="code-number">420</span>
+  <span class="code-brace">}</span>,
+  <span class="code-key">"soil_metrics"</span>: <span class="code-brace">{</span>
+    <span class="code-key">"ph"</span>: <span id="code-ph" class="code-number">6.5</span>,
+    <span class="code-key">"nitrogen_mg_kg"</span>: <span id="code-n" class="code-number">45</span>
+  <span class="code-brace">}</span>
+<span class="code-brace">}</span></pre>
+            </div>
+
+            <!-- Fake console line showing synchronization -->
+            <div class="bg-neutral-900 border-t border-neutral-800 px-6 py-3 flex items-center justify-between text-xs select-none">
+              <div class="flex items-center space-x-2 text-primary">
+                <span class="w-2.5 h-2.5 rounded-full bg-primary animate-ping"></span>
+                <span>Ingest Server: telemetry stream active</span>
+              </div>
+              <span class="text-neutral-500 font-medium">HTTP 202 Accepted</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 5. TRANSPARENT PRICING MATRICES ==================== -->
+    <section id="pricing" class="py-24 px-6 relative">
+      <div class="max-w-7xl mx-auto">
+        
+        <!-- Header -->
+        <div class="max-w-3xl mx-auto text-center mb-16 space-y-4">
+          <span class="text-xs font-bold text-primary uppercase tracking-widest bg-primary/10 px-4 py-1.5 rounded-full">Transparent Terms</span>
+          <h2 class="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-on-background">
+            Scale Safely Without Hidden Costs
+          </h2>
+          <p class="text-base sm:text-lg text-on-background/70">
+            A highly optimized, high-margin software stack that allows us to pass infrastructure savings directly back to B2B growers.
+          </p>
+        </div>
+
+        <!-- Pricing Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          
+          <!-- Card A: One-time Setup -->
+          <div class="rounded-2xl border border-outline-variant/30 bg-surface/50 p-8 sm:p-10 flex flex-col justify-between transition-all duration-300 hover:border-outline hover:scale-[1.01] hover:shadow-xl relative overflow-hidden group">
+            <div>
+              <div class="flex justify-between items-start mb-6">
+                <div>
+                  <h3 class="text-2xl font-display font-bold text-on-surface mb-2">Site Implementation</h3>
+                  <p class="text-sm text-on-surface-variant">One-Time Setup Fee</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-surface-variant/30 flex items-center justify-center text-on-surface">
+                  <i data-lucide="wrench" class="h-6 w-6"></i>
+                </div>
+              </div>
+
+              <!-- Price -->
+              <div class="flex items-baseline mb-8">
+                <span class="text-4xl sm:text-5xl font-display font-extrabold text-on-surface">$150</span>
+                <span class="text-sm font-semibold text-on-surface-variant ml-2">flat implementation fee</span>
+              </div>
+
+              <!-- Deliverables -->
+              <div class="space-y-4 border-t border-outline-variant/20 pt-6">
+                <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">Deliverables include:</p>
+                <ul class="space-y-3.5 text-sm">
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-primary mr-3 flex-shrink-0 mt-0.5"></i>
+                    <span class="text-on-surface-variant">Remote dashboard configuration</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-primary mr-3 flex-shrink-0 mt-0.5"></i>
+                    <span class="text-on-surface-variant">Custom API endpoint token generation</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-primary mr-3 flex-shrink-0 mt-0.5"></i>
+                    <span class="text-on-surface-variant">Initial deployment data-mapping validation</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-8">
+              <a href="#waitlist" class="w-full inline-flex items-center justify-center bg-surface-variant text-on-surface-variant hover:bg-surface-variant/80 font-bold py-3.5 rounded-full text-sm tracking-wide transition-all duration-300">
+                Get Configured
+              </a>
+            </div>
+          </div>
+
+          <!-- Card B: Highlighted Core SaaS -->
+          <div class="rounded-2xl border-2 border-primary bg-surface p-8 sm:p-10 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] shadow-xl hover:shadow-primary/5 relative overflow-hidden group">
+            
+            <!-- Most Popular Badge -->
+            <div class="absolute top-0 right-0 bg-primary text-on-primary text-xs font-extrabold px-6 py-1.5 rounded-bl-xl uppercase tracking-widest">
+              Standard Core
+            </div>
+
+            <div>
+              <div class="flex justify-between items-start mb-6">
+                <div>
+                  <h3 class="text-2xl font-display font-bold text-on-surface mb-2">Standard Core SaaS</h3>
+                  <p class="text-sm text-on-surface-variant">Annual SaaS Subscription</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center text-primary">
+                  <i data-lucide="shield-check" class="h-6 w-6"></i>
+                </div>
+              </div>
+
+              <!-- Price -->
+              <div class="flex items-baseline mb-8">
+                <span class="text-4xl sm:text-5xl font-display font-extrabold text-on-surface">$500</span>
+                <span class="text-sm font-semibold text-on-surface-variant ml-2">/ Year (Per Tunnel)</span>
+              </div>
+
+              <!-- Deliverables -->
+              <div class="space-y-4 border-t border-outline-variant/20 pt-6">
+                <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">Deliverables include:</p>
+                <ul class="space-y-3.5 text-sm">
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-primary mr-3 flex-shrink-0 mt-0.5"></i>
+                    <span class="text-on-surface-variant">High-frequency automated visual alert paths</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-primary mr-3 flex-shrink-0 mt-0.5"></i>
+                    <span class="text-on-surface-variant">Continuous time-series logging dashboards</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-primary mr-3 flex-shrink-0 mt-0.5"></i>
+                    <span class="text-on-surface-variant">Core predictive analytics engines</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-8">
+              <a href="#waitlist" class="w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary/95 font-bold py-3.5 rounded-full text-sm tracking-wide transition-all duration-300 shadow-md hover:shadow-primary/20">
+                Subscribe to Standard Core
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== 7. COMPACT CONVERSION FOOTER ==================== -->
+  <footer id="waitlist" class="relative mt-auto border-t border-outline-variant/20 bg-surface py-16 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col items-center">
+      
+      <!-- Conversion Intake form box -->
+      <div class="w-full max-w-2xl text-center space-y-8 mb-16">
+        <h2 class="text-2xl sm:text-3xl font-display font-bold text-on-surface">
+          Ready to insulate your crop cycles from climate loss? Enter your email to join our exclusive testing cohort.
+        </h2>
+
+        <!-- Action Intake form -->
+        <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event)" class="relative max-w-md mx-auto w-full group">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-grow">
+              <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/80 h-5 w-5"></i>
+              <input type="email" id="waitlist-email" placeholder="Enter your business email" required
+                class="w-full bg-background/50 border border-outline-variant hover:border-outline focus:border-primary focus:ring-2 focus:ring-primary/20 text-sm py-3.5 pl-12 pr-4 rounded-full transition-all duration-200 outline-none placeholder:text-on-surface-variant/60 text-on-surface">
+            </div>
+            <button type="submit" class="bg-primary text-on-primary hover:bg-primary/95 font-bold px-7 py-3.5 rounded-full text-sm tracking-wide transition-all duration-300 shadow-md hover:shadow-primary/20 flex-shrink-0">
+              Secure My Spot
+            </button>
+          </div>
+          <p id="waitlist-feedback" class="mt-3 text-xs font-semibold text-primary text-left hidden"></p>
+        </form>
+      </div>
+
+      <!-- Divider line -->
+      <div class="w-full border-t border-outline-variant/20 pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        
+        <!-- Bottom left: brand & copyright -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div class="flex items-center space-x-2">
+            <img id="footer-logo-img" src="assets/eden-logo-dark-mode.png" alt="Eden Logo" class="h-6 w-auto object-contain">
+          </div>
+          <span class="text-xs text-on-surface-variant/80">
+            © 2026 EdenSoft Limited. Built for precision subnational intelligence.
+          </span>
+        </div>
+
+        <!-- Bottom right: social links/nav links -->
+        <div class="flex items-center space-x-6 text-xs text-on-surface-variant/85">
+          <a href="#" class="hover:text-primary transition-colors">Privacy Policy</a>
+          <a href="#" class="hover:text-primary transition-colors">Terms of Service</a>
+          <a href="#" class="hover:text-primary transition-colors">Developer API</a>
+        </div>
+
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ==================== LIVE DEMO POPUP MODAL ==================== -->
+  <div id="demo-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <!-- Overlay backdrop -->
+    <div onclick="closeDemoModal()" class="absolute inset-0 bg-neutral-950/80 backdrop-blur-md"></div>
+    
+    <!-- Modal Content -->
+    <div class="relative bg-surface border border-outline-variant/30 rounded-2xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
+      
+      <!-- Close Button -->
+      <button onclick="closeDemoModal()" class="absolute top-4 right-4 p-2 rounded-full hover:bg-surface-variant/40 text-on-surface-variant/80 hover:text-on-surface transition-colors" aria-label="Close modal">
+        <i data-lucide="x" class="h-6 w-6"></i>
+      </button>
+
+      <!-- Demo Header -->
+      <div class="mb-6 space-y-2">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center text-primary">
+            <i data-lucide="play" class="h-4.5 w-4.5"></i>
+          </div>
+          <h2 class="text-2xl font-display font-extrabold text-on-surface">Eden Simulated Prototype</h2>
+        </div>
+        <p class="text-sm text-on-surface-variant">Explore the platform's control system. Use the controls below to trigger sensor events and test our alert engine overrides.</p>
+      </div>
+
+      <!-- Demo Main Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Controls Side (Left) -->
+        <div class="md:col-span-5 space-y-5 p-5 bg-surface-variant/20 rounded-xl border border-outline-variant/10">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/80 mb-3">Greenhouse Actuator Settings</h3>
+          
+          <!-- Vent Trigger -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-on-surface-variant block">Forced Ventilation Sequence</label>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-surface border border-outline-variant/10">
+              <span id="vent-status-text" class="text-xs font-semibold text-amber-500">AUTO-RUN ACTIVE</span>
+              <button id="vent-toggle-btn" onclick="toggleVent()" class="bg-amber-500 text-neutral-900 font-bold px-3 py-1.5 rounded text-xs hover:bg-amber-400 transition-colors">
+                Force Stop
+              </button>
+            </div>
+          </div>
+
+          <!-- Alert Level Selector -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-on-surface-variant block">Simulate Temperature Override</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setSimulatedTemp(24.5)" class="px-3 py-2 text-xs font-bold bg-surface border border-outline-variant/15 text-on-surface hover:border-primary rounded transition-all">24.5°C (Cool)</button>
+              <button onclick="setSimulatedTemp(27.8)" class="px-3 py-2 text-xs font-bold bg-surface border border-outline-variant/15 text-on-surface hover:border-primary rounded transition-all">27.8°C (Ideal)</button>
+              <button onclick="setSimulatedTemp(31.2)" class="px-3 py-2 text-xs font-bold bg-amber-500/10 border border-amber-500 text-amber-500 rounded transition-all">31.2°C (Hot)</button>
+            </div>
+          </div>
+
+          <!-- Simulated CO2 -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-on-surface-variant block">CO2 Flow Rate</label>
+            <input type="range" min="300" max="800" value="420" id="co2-slider" oninput="updateCO2Slider(this.value)" class="w-full accent-primary bg-surface-variant rounded-lg appearance-none h-2 cursor-pointer">
+            <div class="flex justify-between text-xs text-on-surface-variant">
+              <span>300 ppm</span>
+              <span id="slider-val-co2" class="font-bold text-primary">420 ppm</span>
+              <span>800 ppm</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Result/Visual Side (Right) -->
+        <div class="md:col-span-7 space-y-5">
+          <div class="p-5 rounded-xl border border-outline-variant/20 bg-surface space-y-4">
+            
+            <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-on-surface-variant/80 border-b border-outline-variant/15 pb-2">
+              <span>Live Render Panel</span>
+              <span class="text-primary flex items-center"><span class="w-2 h-2 rounded-full bg-primary animate-ping mr-2"></span>Connected</span>
+            </div>
+
+            <!-- Visualization screen -->
+            <div class="p-5 rounded-lg bg-[#121212] border border-neutral-800 text-[#e2e3dd] space-y-4 font-mono text-xs relative overflow-hidden">
+              <div class="absolute -right-16 -top-16 w-32 h-32 rounded-full bg-primary/5 blur-xl"></div>
+              
+              <!-- Console stream -->
+              <div class="space-y-2 relative z-10" id="console-stream">
+                <p class="text-neutral-500">// Simulating telemetry endpoint transmission</p>
+                <p><span class="text-primary">[OK]</span> Connection authenticated to gateway: tun-03-a</p>
+                <p><span class="text-primary">[OK]</span> Received raw frames: 0x48 0x65 0x6C 0x6C 0x6F</p>
+                <p class="text-amber-400 font-bold" id="console-vent-line">[ALARM] System triggered exhaust fan: state = 1</p>
+              </div>
+            </div>
+
+            <!-- Alert Feed Panel -->
+            <div id="demo-alert-panel" class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start space-x-3 text-xs">
+              <i data-lucide="alert-triangle" class="h-5 w-5 mt-0.5 flex-shrink-0"></i>
+              <div>
+                <span class="font-bold uppercase tracking-wider block mb-0.5">Automated Ventilation Active</span>
+                <span>Eden's control layer detects high temperatures. A ventilation trigger signal has been dispatched to the ESP32 edge router.</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action -->
+      <div class="mt-6 border-t border-outline-variant/15 pt-5 flex justify-end">
+        <a href="#waitlist" onclick="closeDemoModal()" class="bg-primary text-on-primary font-bold px-6 py-3 rounded-full text-xs hover:bg-primary/95 transition-all shadow-md">
+          Join Waitlist & Request Custom Integration
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== CLIENT SIDE JAVASCRIPT ==================== -->
+  <script type="text/javascript">
+    // Initialize icons
+    lucide.createIcons();
+
+    // Theme Management
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const sunIcon = document.getElementById('theme-sun-icon');
+    const moonIcon = document.getElementById('theme-moon-icon');
+    const logoImg = document.getElementById('logo-img');
+    const footerLogoImg = document.getElementById('footer-logo-img');
+
+    // Get current theme from localStorage or default to dark
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+
+    // Set initial class on html element
+    if (currentTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+      sunIcon.classList.remove('hidden');
+      moonIcon.classList.add('hidden');
+      logoImg.src = 'assets/eden-logo-dark-mode.png';
+      footerLogoImg.src = 'assets/eden-logo-dark-mode.png';
+    } else {
+      document.documentElement.classList.remove('dark');
+      sunIcon.classList.add('hidden');
+      moonIcon.classList.remove('hidden');
+      logoImg.src = 'assets/eden-logo-light-mode.png';
+      footerLogoImg.src = 'assets/eden-logo-light-mode.png';
+    }
+
+    // Toggle click action
+    themeToggleBtn.addEventListener('click', () => {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        logoImg.src = 'assets/eden-logo-light-mode.png';
+        footerLogoImg.src = 'assets/eden-logo-light-mode.png';
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        logoImg.src = 'assets/eden-logo-dark-mode.png';
+        footerLogoImg.src = 'assets/eden-logo-dark-mode.png';
+      }
+    });
+
+    // Mobile Navigation Drawer Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileDrawer = document.getElementById('mobile-drawer');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileDrawer.classList.toggle('hidden');
+    });
+
+    // Close mobile drawer when link is clicked
+    const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileDrawer.classList.add('hidden');
+      });
+    });
+
+    // Dynamic metrics fluctuation (simulating actual live feed data)
+    let metrics = {
+      temp: 28.4,
+      co2: 420,
+      humidity: 62,
+      ph: 6.5,
+      nitrogen: 45
+    };
+
+    const metricTemp = document.getElementById('metric-temp');
+    const metricCO2 = document.getElementById('metric-co2');
+    const metricHumidity = document.getElementById('metric-humidity');
+    const metricPH = document.getElementById('metric-ph');
+    const metricN = document.getElementById('metric-n');
+
+    // Code container synced DOM items
+    const codeTemp = document.getElementById('code-temp');
+    const codeCO2 = document.getElementById('code-co2');
+    const codePH = document.getElementById('code-ph');
+    const codeN = document.getElementById('code-n');
+
+    const mockAlertBanner = document.getElementById('mock-alert-banner');
+    const tempAlertStatus = document.getElementById('metric-temp-status');
+
+    function updateLiveMockupUI() {
+      // Update Hero Metrics Cards
+      if (metricTemp) metricTemp.textContent = metrics.temp.toFixed(1);
+      if (metricCO2) metricCO2.textContent = Math.round(metrics.co2);
+      if (metricHumidity) metricHumidity.textContent = Math.round(metrics.humidity);
+      if (metricPH) metricPH.textContent = metrics.ph.toFixed(1);
+      if (metricN) metricN.textContent = Math.round(metrics.nitrogen);
+
+      // Update API Preview Code block
+      if (codeTemp) codeTemp.textContent = metrics.temp.toFixed(1);
+      if (codeCO2) codeCO2.textContent = Math.round(metrics.co2);
+      if (codePH) codePH.textContent = metrics.ph.toFixed(1);
+      if (codeN) codeN.textContent = Math.round(metrics.nitrogen);
+
+      // Threshold logic (Temp threshold alert at 28.0°C)
+      if (metrics.temp >= 28.0) {
+        mockAlertBanner.classList.remove('hidden');
+        tempAlertStatus.innerHTML = `<i data-lucide="alert-triangle" class="h-3.5 w-3.5"></i><span>Exceeding Limit</span>`;
+        tempAlertStatus.className = "flex items-center space-x-1.5 mt-2 text-xs font-medium text-amber-500 animate-pulse";
+      } else {
+        mockAlertBanner.classList.add('hidden');
+        tempAlertStatus.innerHTML = `<i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i><span>Stable</span>`;
+        tempAlertStatus.className = "flex items-center space-x-1.5 mt-2 text-xs font-medium text-primary";
+      }
+      lucide.createIcons(); // refresh dynamically added icons
+    }
+
+    // Fluctuate stats slightly
+    setInterval(() => {
+      // Temp fluctuates between 27.5 and 28.8
+      metrics.temp += (Math.random() - 0.5) * 0.15;
+      if (metrics.temp < 27.2) metrics.temp = 27.2;
+      if (metrics.temp > 28.9) metrics.temp = 28.9;
+
+      // CO2 fluctuates around 420
+      metrics.co2 += (Math.random() - 0.5) * 4;
+      if (metrics.co2 < 400) metrics.co2 = 400;
+      if (metrics.co2 > 440) metrics.co2 = 440;
+
+      // Humidity fluctuates between 60 and 64
+      metrics.humidity += (Math.random() - 0.5) * 0.5;
+      if (metrics.humidity < 59) metrics.humidity = 59;
+      if (metrics.humidity > 65) metrics.humidity = 65;
+
+      updateLiveMockupUI();
+    }, 3500);
+
+    // Initial update
+    updateLiveMockupUI();
+
+    // Copy Telemetry Payload Action
+    function copyCode() {
+      const codeBlock = document.getElementById('code-content');
+      const text = codeBlock.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const copyBtnText = document.getElementById('copy-btn-text');
+        const copyIcon = document.getElementById('copy-icon');
+        
+        copyBtnText.textContent = "Copied!";
+        copyIcon.setAttribute('data-lucide', 'check');
+        lucide.createIcons();
+
+        setTimeout(() => {
+          copyBtnText.textContent = "Copy JSON";
+          copyIcon.setAttribute('data-lucide', 'copy');
+          lucide.createIcons();
+        }, 2000);
+      });
+    }
+
+    // Waitlist Form Handler
+    function handleWaitlistSubmit(event) {
+      event.preventDefault();
+      const emailInput = document.getElementById('waitlist-email');
+      const feedback = document.getElementById('waitlist-feedback');
+      const email = emailInput.value.trim();
+
+      if (email) {
+        // Save to local storage to simulate waitlist
+        localStorage.setItem('eden_waitlist_email', email);
+        
+        // Show success state
+        feedback.textContent = `Success! ${email} has been secured in the exclusive 2026 cohort.`;
+        feedback.classList.remove('hidden');
+        feedback.className = "mt-3 text-xs font-semibold text-primary text-left bg-primary/10 px-4 py-2.5 rounded-lg inline-block";
+        emailInput.value = '';
+
+        setTimeout(() => {
+          feedback.classList.add('hidden');
+        }, 8000);
+      }
+    }
+
+    // Auto load check for waitlist status
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedEmail = localStorage.getItem('eden_waitlist_email');
+      if (savedEmail) {
+        const feedback = document.getElementById('waitlist-feedback');
+        feedback.textContent = `Welcome back! You have secured a spot with: ${savedEmail}`;
+        feedback.classList.remove('hidden');
+        feedback.className = "mt-3 text-xs font-semibold text-primary text-left bg-primary/10 px-4 py-2.5 rounded-lg inline-block";
+      }
+    });
+
+    // --- Interactive Live Demo Modal Prototype ---
+    const demoModal = document.getElementById('demo-modal');
+    const sliderValCO2 = document.getElementById('slider-val-co2');
+    const consoleStream = document.getElementById('console-stream');
+    const alertPanel = document.getElementById('demo-alert-panel');
+    const consoleVentLine = document.getElementById('console-vent-line');
+    const ventStatusText = document.getElementById('vent-status-text');
+    const ventToggleBtn = document.getElementById('vent-toggle-btn');
+    
+    let isVentActive = true;
+    let currentDemoTemp = 28.4;
+
+    function openDemoModal() {
+      demoModal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden'); // stop page scroll
+    }
+
+    function closeDemoModal() {
+      demoModal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function toggleVent() {
+      isVentActive = !isVentActive;
+      if (isVentActive) {
+        ventStatusText.textContent = "AUTO-RUN ACTIVE";
+        ventStatusText.className = "text-xs font-semibold text-amber-500 animate-pulse";
+        ventToggleBtn.textContent = "Force Stop";
+        consoleVentLine.textContent = "[ALARM] System triggered exhaust fan: state = 1";
+        consoleVentLine.className = "text-amber-400 font-bold";
+        alertPanel.classList.remove('hidden');
+      } else {
+        ventStatusText.textContent = "MANUALLY DISABLED";
+        ventStatusText.className = "text-xs font-semibold text-rose-500";
+        ventToggleBtn.textContent = "Engage Auto";
+        consoleVentLine.textContent = "[SYSTEM] Vent override forced to off state = 0";
+        consoleVentLine.className = "text-rose-400 font-bold";
+        alertPanel.classList.add('hidden');
+      }
+    }
+
+    function setSimulatedTemp(value) {
+      currentDemoTemp = value;
+      // Sync with global metric variable too
+      metrics.temp = value;
+      updateLiveMockupUI();
+
+      // Console output
+      const p = document.createElement('p');
+      p.className = value >= 30.0 ? "text-amber-400 font-bold" : "text-neutral-300";
+      p.innerHTML = `<span class="text-primary">[INPUT]</span> Simulated air temp updated: ${value.toFixed(1)}°C`;
+      consoleStream.appendChild(p);
+
+      // Auto alarm triggering
+      if (value >= 28.0) {
+        if (!isVentActive) {
+          // Alert user that vent is off but temperature is hot!
+          alertPanel.classList.remove('hidden');
+          alertPanel.className = "p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 flex items-start space-x-3 text-xs";
+          alertPanel.innerHTML = `<i data-lucide="alert-octagon" class="h-5 w-5 mt-0.5 flex-shrink-0"></i><div><span class="font-bold uppercase tracking-wider block mb-0.5">CRITICAL TEMPERTURE OVERHEAT</span><span>Air temp is ${value.toFixed(1)}°C. Ventilation system is MANUAL-OFF and cannot ventilate. Crop cycle risk imminent.</span></div>`;
+        } else {
+          // Vent is on
+          alertPanel.classList.remove('hidden');
+          alertPanel.className = "p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start space-x-3 text-xs";
+          alertPanel.innerHTML = `<i data-lucide="alert-triangle" class="h-5 w-5 mt-0.5 flex-shrink-0"></i><div><span class="font-bold uppercase tracking-wider block mb-0.5">Automated Ventilation Active</span><span>Eden's control layer detects high temperatures. A ventilation trigger signal has been dispatched to the ESP32 edge router.</span></div>`;
+        }
+      } else {
+        // Safe temperature
+        alertPanel.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function updateCO2Slider(value) {
+      sliderValCO2.textContent = `${value} ppm`;
+      metrics.co2 = parseInt(value);
+      updateLiveMockupUI();
+
+      // Log in console
+      const p = document.createElement('p');
+      p.className = "text-neutral-300";
+      p.innerHTML = `<span class="text-primary">[INPUT]</span> CO2 flow rate set: ${value} ppm`;
+      consoleStream.appendChild(p);
+    }
+
+    // --- Developer API Docs Drawer Controls ---
+    window.addEventListener('DOMContentLoaded', () => {
+      const apiOverlay = document.getElementById('api-docs-overlay');
+      const apiDrawer = document.getElementById('api-docs-drawer');
+      const docContentArea = document.getElementById('doc-content-area');
+      const docSections = docContentArea ? docContentArea.querySelectorAll('section') : [];
+      const docNavLinks = document.querySelectorAll('#doc-sidebar-nav a');
+
+      window.openApiDocs = function() {
+        // Close mobile menu if open
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        if (mobileDrawer) mobileDrawer.classList.add('hidden');
+        
+        // Open drawer
+        if (apiOverlay) {
+          apiOverlay.classList.remove('pointer-events-none', 'opacity-0');
+          apiOverlay.classList.add('opacity-100');
+        }
+        if (apiDrawer) {
+          apiDrawer.classList.remove('translate-x-full');
+          apiDrawer.classList.add('translate-x-0');
+        }
+        document.body.classList.add('overflow-hidden');
+      };
+
+      window.closeApiDocs = function() {
+        if (apiOverlay) {
+          apiOverlay.classList.remove('opacity-100');
+          apiOverlay.classList.add('opacity-0', 'pointer-events-none');
+        }
+        if (apiDrawer) {
+          apiDrawer.classList.remove('translate-x-0');
+          apiDrawer.classList.add('translate-x-full');
+        }
+        document.body.classList.remove('overflow-hidden');
+      };
+
+      // Esc key support
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeApiDocs();
+        }
+      });
+
+      // Scroll sync active state in sidebar and mobile chips
+      if (docContentArea) {
+        docContentArea.addEventListener('scroll', () => {
+          let currentSectionId = 'doc-overview';
+          docSections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (docContentArea.scrollTop >= sectionTop - 125) {
+              currentSectionId = section.getAttribute('id');
+            }
+          });
+
+          // Sync desktop sidebar links
+          docNavLinks.forEach(a => {
+            const href = a.getAttribute('href').substring(1);
+            if (href === currentSectionId) {
+              a.className = "flex items-center space-x-2 px-3 py-2 text-sm rounded-lg font-medium text-primary bg-primary/10 transition-colors";
+            } else {
+              a.className = "flex items-center space-x-2 px-3 py-2 text-sm rounded-lg font-medium text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface transition-colors";
+            }
+          });
+
+          // Sync mobile chips
+          const mobileChips = document.querySelectorAll('#doc-content-area div.lg\\:hidden a');
+          mobileChips.forEach(chip => {
+            const href = chip.getAttribute('href').substring(1);
+            if (href === currentSectionId) {
+              chip.className = "flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-on-primary transition-all";
+            } else {
+              chip.className = "flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface border border-outline-variant/15 text-on-surface-variant transition-all";
+            }
+          });
+        });
+      }
+    });
+
+    // Copy block function in docs
+    function copyRawCode(btn) {
+      const pre = btn.nextElementSibling || btn.parentElement.nextElementSibling;
+      const codeBlock = pre.querySelector('code');
+      const text = codeBlock ? codeBlock.innerText : pre.innerText;
+      
+      navigator.clipboard.writeText(text).then(() => {
+        const textSpan = btn.querySelector('span');
+        const icon = btn.querySelector('i');
+        
+        if (textSpan) textSpan.textContent = "Copied!";
+        btn.classList.add('text-primary');
+        if (icon) {
+          icon.setAttribute('data-lucide', 'check');
+          lucide.createIcons();
+        }
+
+        setTimeout(() => {
+          if (textSpan) textSpan.textContent = "Copy";
+          btn.classList.remove('text-primary');
+          if (icon) {
+            icon.setAttribute('data-lucide', 'copy');
+            lucide.createIcons();
+          }
+        }, 2000);
+      });
+    }
+  </script>
+
+  <!-- ==================== DEVELOPER API DOCUMENTATION DRAWER ==================== -->
+  <div id="api-docs-overlay" class="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeApiDocs()"></div>
+  <div id="api-docs-drawer" class="fixed top-0 right-0 h-full w-full bg-surface shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    
+    <!-- Drawer Header -->
+    <div class="px-4 sm:px-6 py-4 border-b border-outline-variant/20 flex items-center justify-between bg-surface-variant/20 select-none">
+      <div class="flex items-center space-x-2.5 min-w-0">
+        <button onclick="closeApiDocs()" class="p-2 rounded-full hover:bg-surface-variant/50 text-on-surface-variant hover:text-on-surface transition-colors mr-1 flex-shrink-0" aria-label="Close documentation">
+          <i data-lucide="arrow-left" class="h-5 w-5"></i>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center space-x-2">
+            <h2 class="text-base sm:text-lg md:text-xl font-display font-extrabold text-on-surface truncate">Eden Developer Portal</h2>
+            <span class="bg-primary/10 text-primary text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0">v1.2.0</span>
+          </div>
+          <p class="text-[10px] sm:text-xs text-on-surface-variant truncate hidden sm:block">API Endpoint Specifications & Webhook Integration</p>
+        </div>
+      </div>
+      
+      <button onclick="closeApiDocs()" class="p-2 rounded-full hover:bg-surface-variant/50 text-on-surface-variant hover:text-on-surface transition-colors flex-shrink-0" aria-label="Close documentation">
+        <i data-lucide="x" class="h-5 w-5 sm:h-6 sm:w-6"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Body (2 Columns on Desktop) -->
+    <div class="flex-grow flex overflow-hidden">
+      
+      <!-- Inner Sidebar Navigation -->
+      <aside class="w-64 flex-shrink-0 hidden lg:block border-r border-outline-variant/10 p-6 overflow-y-auto bg-surface/50 space-y-1">
+        <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/60 mb-3 px-3">Documentation</p>
+        <nav class="space-y-1" id="doc-sidebar-nav">
+          <a href="#doc-overview" class="flex items-center space-x-2 px-3 py-2 text-sm rounded-lg font-medium text-primary bg-primary/10 transition-colors">
+            <i data-lucide="info" class="h-4 w-4"></i>
+            <span>1. Overview</span>
+          </a>
+          <a href="#doc-auth" class="flex items-center space-x-2 px-3 py-2 text-sm rounded-lg font-medium text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface transition-colors">
+            <i data-lucide="key" class="h-4 w-4"></i>
+            <span>2. Authentication</span>
+          </a>
+          <a href="#doc-ingest" class="flex items-center space-x-2 px-3 py-2 text-sm rounded-lg font-medium text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface transition-colors">
+            <i data-lucide="send" class="h-4 w-4"></i>
+            <span>3. Ingest Engine</span>
+          </a>
+          <a href="#doc-errors" class="flex items-center space-x-2 px-3 py-2 text-sm rounded-lg font-medium text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface transition-colors">
+            <i data-lucide="alert-circle" class="h-4 w-4"></i>
+            <span>4. Error Handling</span>
+          </a>
+          <a href="#doc-alerts" class="flex items-center space-x-2 px-3 py-2 text-sm rounded-lg font-medium text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface transition-colors">
+            <i data-lucide="bell-ring" class="h-4 w-4"></i>
+            <span>5. Alerts Engine</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Content Area -->
+      <div class="flex-grow min-w-0 overflow-y-auto p-6 sm:p-10 space-y-12 scroll-smooth select-text bg-background" id="doc-content-area">
+        
+        <!-- Mobile/Tablet Sticky Quick Nav (Hidden on Desktop) -->
+        <div class="lg:hidden sticky top-0 bg-background/95 backdrop-blur-md z-20 py-3 border-b border-outline-variant/10 -mx-6 px-6 sm:-mx-10 sm:px-10 flex items-center space-x-2 overflow-x-auto scrollbar-none select-none">
+          <a href="#doc-overview" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-on-primary transition-all">Overview</a>
+          <a href="#doc-auth" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface border border-outline-variant/15 text-on-surface-variant transition-all">Authentication</a>
+          <a href="#doc-ingest" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface border border-outline-variant/15 text-on-surface-variant transition-all">Ingest</a>
+          <a href="#doc-errors" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface border border-outline-variant/15 text-on-surface-variant transition-all">Errors</a>
+          <a href="#doc-alerts" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface border border-outline-variant/15 text-on-surface-variant transition-all">Alerts</a>
+        </div>
+
+        <!-- Section 1: Overview -->
+        <section id="doc-overview" class="space-y-6 scroll-mt-6">
+          <div class="space-y-2">
+            <span class="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full">v1.2.0 Spec</span>
+            <h3 class="text-2xl font-display font-extrabold text-on-surface">1. Introduction & Architecture Overview</h3>
+          </div>
+          
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Eden is a <strong class="text-on-surface">hardware-agnostic</strong> agritech intelligence platform designed to ingest high-frequency microclimate and substrate telemetry from decentralized agricultural environments. By decoupling physical sensing hardware from live data analysis, Eden acts as an open, universal intelligence layer accepting standard JSON telemetry payloads from any compliant edge gateway.
+          </p>
+
+          <div class="p-4 rounded-xl bg-primary/5 border border-primary/15 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-primary flex items-center">
+              <i data-lucide="info" class="h-4 w-4 mr-2"></i> Architecture Reality
+            </h4>
+            <p class="text-xs text-on-surface-variant leading-relaxed">
+              Low-cost physical sensors deployed in greenhouses communicate via industrial fieldbus protocols (<strong>Modbus RTU over physical RS485 serial lines</strong>). Edge gateways—ranging from custom ESP32 microcontrollers to industrial 4G RTU hardware—act as on-site translators, wrapping raw serial register values into clean JSON structures and transmitting them securely over TLS to Eden's cloud endpoints.
+            </p>
+          </div>
+
+          <!-- Flowchart visual -->
+          <div class="space-y-4 pt-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">System Data Flow Architecture</h4>
+            
+            <!-- Modern Visual Flow Diagram -->
+            <div class="flex flex-col space-y-3 max-w-2xl">
+              
+              <!-- Node 1 -->
+              <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">P</div>
+                <div class="flex-grow p-3.5 rounded-xl border border-outline-variant/20 bg-surface/50 text-xs">
+                  <span class="font-bold text-on-surface block mb-1">PHYSICAL LAYER</span>
+                  <span class="text-on-surface-variant">[Soil NPK Sensor] &bull; [Soil pH Sensor] &bull; [Temp & Humidity Probe]</span>
+                </div>
+              </div>
+
+              <!-- Connector -->
+              <div class="pl-4 h-6 border-l-2 border-dashed border-outline-variant/40 flex items-center">
+                <span class="text-[10px] text-on-surface-variant/60 font-mono pl-4">Modbus RTU / RS485 Serial Protocol</span>
+              </div>
+
+              <!-- Node 2 -->
+              <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">E</div>
+                <div class="flex-grow p-3.5 rounded-xl border border-outline-variant/20 bg-surface/50 text-xs">
+                  <span class="font-bold text-on-surface block mb-1">EDGE TRANSMISSION</span>
+                  <span class="text-on-surface-variant">[Edge Gateway / ESP32 Microcontroller]</span>
+                </div>
+              </div>
+
+              <!-- Connector -->
+              <div class="pl-4 h-6 border-l-2 border-dashed border-outline-variant/40 flex items-center">
+                <span class="text-[10px] text-on-surface-variant/60 font-mono pl-4">HTTPS POST with JSON & Bearer Token</span>
+              </div>
+
+              <!-- Node 3 -->
+              <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">I</div>
+                <div class="flex-grow p-3.5 rounded-xl border border-outline-variant/20 bg-surface/50 text-xs">
+                  <span class="font-bold text-on-surface block mb-1">EDEN INGEST GATEWAY</span>
+                  <span class="text-on-surface-variant">[Eden Ingest API]</span>
+                </div>
+              </div>
+
+              <!-- Connector -->
+              <div class="pl-4 h-6 border-l-2 border-dashed border-outline-variant/40 flex items-center">
+                <span class="text-[10px] text-on-surface-variant/60 font-mono pl-4">Stream Ingestion (Kafka / RabbitMQ)</span>
+              </div>
+
+              <!-- Node 4 -->
+              <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">D</div>
+                <div class="flex-grow p-3.5 rounded-xl border border-outline-variant/20 bg-surface/50 text-xs">
+                  <span class="font-bold text-on-surface block mb-1">DATABASE STORAGE</span>
+                  <span class="text-on-surface-variant">[Cloud Time-Series Database]</span>
+                </div>
+              </div>
+
+              <!-- Connector -->
+              <div class="pl-4 h-6 border-l-2 border-dashed border-outline-variant/40 flex items-center">
+                <span class="text-[10px] text-on-surface-variant/60 font-mono pl-4">Low-Latency Read Queries</span>
+              </div>
+
+              <!-- Node 5 -->
+              <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">V</div>
+                <div class="flex-grow p-3.5 rounded-xl border border-outline-variant/20 bg-surface/50 text-xs">
+                  <span class="font-bold text-on-surface block mb-1">PRESENTATION LAYER</span>
+                  <span class="text-on-surface-variant">[Vercel Hosted Frontend UX Dashboard]</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Quick Navigation Matrix Table -->
+          <div class="space-y-4 pt-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">Quick Navigation Matrix</h4>
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30 bg-surface/40">
+              <table class="min-w-[600px] w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant/20 bg-surface-variant/40">
+                    <th class="p-4 font-bold text-on-surface">Section</th>
+                    <th class="p-4 font-bold text-on-surface">Focus Area</th>
+                    <th class="p-4 font-bold text-on-surface">Protocol / Method</th>
+                    <th class="p-4 font-bold text-on-surface">Endpoint / Header</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/10 text-on-surface-variant">
+                  <tr class="hover:bg-surface-variant/10">
+                    <td class="p-4 font-semibold text-primary">1. Overview</td>
+                    <td class="p-4">System Architecture & Data Flow</td>
+                    <td class="p-4 text-on-surface-variant">Industrial Fieldbus to Cloud</td>
+                    <td class="p-4 font-mono text-on-surface-variant">Conceptual Routing Diagram</td>
+                  </tr>
+                  <tr class="hover:bg-surface-variant/10">
+                    <td class="p-4 font-semibold text-primary">2. Authentication</td>
+                    <td class="p-4">Gateway Security Controls</td>
+                    <td class="p-4 text-on-surface-variant">TLS 1.3 / Bearer Token</td>
+                    <td class="p-4 font-mono text-on-surface-variant font-medium">`Authorization: Bearer &lt;TOKEN&gt;`</td>
+                  </tr>
+                  <tr class="hover:bg-surface-variant/10">
+                    <td class="p-4 font-semibold text-primary">3. Ingest Engine</td>
+                    <td class="p-4">Telemetry Ingest Payload Schema</td>
+                    <td class="p-4 font-bold text-emerald-500 uppercase">HTTP POST</td>
+                    <td class="p-4 font-mono text-on-surface-variant">/v1/telemetry</td>
+                  </tr>
+                  <tr class="hover:bg-surface-variant/10">
+                    <td class="p-4 font-semibold text-primary">4. Error Handling</td>
+                    <td class="p-4">Gateway Status Codes & Validation</td>
+                    <td class="p-4 text-on-surface-variant font-medium font-sans">JSON Error Primitives</td>
+                    <td class="p-4 font-mono text-on-surface-variant">202, 400, 401, 429 Status Maps</td>
+                  </tr>
+                  <tr class="hover:bg-surface-variant/10">
+                    <td class="p-4 font-semibold text-primary">5. Alerts Engine</td>
+                    <td class="p-4">Webhook Downstream Alert Broadcast</td>
+                    <td class="p-4 font-bold text-emerald-500 uppercase">HTTP POST</td>
+                    <td class="p-4 font-mono text-on-surface-variant font-medium">Target Subscriber Webhooks</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Authentication -->
+        <section id="doc-auth" class="space-y-6 scroll-mt-6 border-t border-outline-variant/10 pt-10">
+          <h3 class="text-2xl font-display font-extrabold text-on-surface">2. Authentication & Headers</h3>
+          
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            All communications with the Eden API must be secured over <strong>HTTPS (TLS 1.3)</strong>. Edge gateways authenticate using Bearer tokens issued via the Eden Admin Console during initial device registration. Each device token is uniquely mapped to a specific gateway profile and inherits precise telemetry ingestion scopes.
+          </p>
+
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-500 flex items-center">
+              <i data-lucide="alert-triangle" class="h-4 w-4 mr-2"></i> Security Warning
+            </h4>
+            <p class="text-xs text-on-surface-variant leading-relaxed">
+              Unauthenticated, malformed, or poorly configured requests lacking valid cryptographic tokens will be immediately dropped at the API gateway layer to prevent denial-of-service vector escalation.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">Required HTTP Headers</h4>
+            
+            <div class="relative rounded-xl bg-[#1e1e1e] border border-neutral-800 overflow-hidden font-mono text-xs leading-relaxed">
+              <div class="bg-[#2d2d2d] px-4 py-2 border-b border-neutral-800 flex justify-between items-center text-neutral-400 select-none">
+                <span>Request Headers</span>
+                <button onclick="copyRawCode(this)" class="hover:text-white flex items-center space-x-1">
+                  <i data-lucide="copy" class="h-3 w-3"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="p-4 text-[#e2e3dd] overflow-x-auto"><code>Authorization: Bearer ed_live_dev_9a812bc3e4f50681a273b4d
+Content-Type: application/json</code></pre>
+            </div>
+
+            <ul class="space-y-3 text-xs text-on-surface-variant">
+              <li class="flex items-start">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 mr-2.5 flex-shrink-0"></span>
+                <span><strong>`Authorization`</strong>: Specifies the authentication token type (`Bearer`) followed by a single space and the device secret token.</span>
+              </li>
+              <li class="flex items-start">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 mr-2.5 flex-shrink-0"></span>
+                <span><strong>`Content-Type`</strong>: Explicitly declared as `application/json` to guarantee proper schema parsing.</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Section 3: Ingest Engine -->
+        <section id="doc-ingest" class="space-y-6 scroll-mt-6 border-t border-outline-variant/10 pt-10">
+          <h3 class="text-2xl font-display font-extrabold text-on-surface">3. Telemetry Ingest Endpoint</h3>
+          
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Edge gateways must serialize incoming physical sensor telemetry data into a structured JSON payload and dispatch it to the centralized telemetry ingest endpoint.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="p-4 rounded-xl border border-outline-variant/20 bg-surface/50">
+              <span class="text-on-surface-variant block mb-1 font-sans">HTTP Method</span>
+              <span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-500 font-bold">POST</span>
+            </div>
+            <div class="p-4 rounded-xl border border-outline-variant/20 bg-surface/50">
+              <span class="text-on-surface-variant block mb-1 font-sans">Endpoint URL</span>
+              <span class="text-primary font-bold">https://api.edenagritech.com/v1/telemetry</span>
+            </div>
+          </div>
+
+          <!-- Code Payload sample -->
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">Production Payload Example</h4>
+            
+            <div class="relative rounded-xl bg-[#1e1e1e] border border-neutral-800 overflow-hidden font-mono text-xs leading-relaxed">
+              <div class="bg-[#2d2d2d] px-4 py-2 border-b border-neutral-800 flex justify-between items-center text-neutral-400 select-none">
+                <span>telemetry_payload.json</span>
+                <button onclick="copyRawCode(this)" class="hover:text-white flex items-center space-x-1">
+                  <i data-lucide="copy" class="h-3 w-3"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="p-4 text-[#e2e3dd] overflow-x-auto"><code class="select-text"><span class="code-brace">{</span>
+  <span class="code-key">"device_id"</span>: <span class="code-string">"8c227db0-d790-482a-a9a3-37ee5041a9cb"</span>,
+  <span class="code-key">"timestamp"</span>: <span class="code-string">"2026-06-12T09:23:45Z"</span>,
+  <span class="code-key">"ambient_metrics"</span>: <span class="code-brace">{</span>
+    <span class="code-key">"temperature_c"</span>: <span class="code-number">24.85</span>,
+    <span class="code-key">"humidity_percentage"</span>: <span class="code-number">62.4</span>,
+    <span class="code-key">"co2_ppm"</span>: <span class="code-number">850</span>
+  <span class="code-brace">}</span>,
+  <span class="code-key">"soil_metrics"</span>: <span class="code-brace">{</span>
+    <span class="code-key">"ph"</span>: <span class="code-number">6.42</span>,
+    <span class="code-key">"nitrogen_mg_kg"</span>: <span class="code-number">28.5</span>,
+    <span class="code-key">"phosphorus_mg_kg"</span>: <span class="code-number">14.2</span>,
+    <span class="code-key">"potassium_mg_kg"</span>: <span class="code-number">42.1</span>
+  <span class="code-brace">}</span>
+<span class="code-brace">}</span></code></pre>
+            </div>
+          </div>
+
+          <!-- Ingestion Field Schema Table -->
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">Ingestion Field Schema</h4>
+            
+            <div class="overflow-x-auto rounded-xl border border-outline-variant/30 bg-surface/40">
+              <table class="min-w-[700px] w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant/20 bg-surface-variant/40">
+                    <th class="p-3 font-bold text-on-surface">Field Key</th>
+                    <th class="p-3 font-bold text-on-surface">Type</th>
+                    <th class="p-3 font-bold text-on-surface">Req</th>
+                    <th class="p-3 font-bold text-on-surface">Validation Rules & Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/10 text-on-surface-variant font-medium">
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary">device_id</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">String</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Unique UUIDv4 identifier assigned to the edge gateway transmitter upon activation.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary">timestamp</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">String</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">UTC timestamp in ISO 8601 recording measurements read at edge gateway.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary">ambient_metrics</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Object</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Map container holding all atmospheric parameters.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary pl-6">.temperature_c</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Float</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Canopy air temp in Celsius (Valid Range: `-40.0` to `80.0`).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary pl-6">.humidity_percentage</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Float</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Relative humidity expressed as % (Valid Range: `0.0` to `100.0`).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary pl-6">.co2_ppm</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Integer</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Carbon dioxide concentration in ppm (Valid Range: `300` to `5000`).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary">soil_metrics</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Object</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Map container holding all localized substrate parameters.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary pl-6">.ph</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Float</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Substrate potential hydrogen activity metric (Valid Range: `0.0` to `14.0`).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary pl-6">.nitrogen_mg_kg</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Float</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Soil active Nitrogen concentration in mg/kg (Valid Range: `0.0` to `500.0`).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary pl-6">.phosphorus_mg_kg</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Float</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Soil active Phosphorus concentration in mg/kg (Valid Range: `0.0` to `500.0`).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono font-bold text-primary pl-6">.potassium_mg_kg</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant text-[10px]">Float</span></td>
+                    <td class="p-3 text-rose-500 font-bold">Yes</td>
+                    <td class="p-3">Soil active Potassium concentration in mg/kg (Valid Range: `0.0` to `500.0`).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Error Handling -->
+        <section id="doc-errors" class="space-y-6 scroll-mt-6 border-t border-outline-variant/10 pt-10">
+          <h3 class="text-2xl font-display font-extrabold text-on-surface">4. HTTP Status Codes & Response Handling</h3>
+          
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            The Eden Ingest Gateway validates the incoming JSON schema structurally against the strict type and value range boundaries mapped in Section 3. All response bodies are serialized in JSON format.
+          </p>
+
+          <div class="space-y-6">
+            
+            <!-- 202 Accepted -->
+            <div class="space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="text-sm font-bold text-on-surface font-mono">202 Accepted</span>
+              </div>
+              <p class="text-xs text-on-surface-variant pl-4">The payload conforms perfectly and has been safely queued for database insertion.</p>
+              
+              <div class="relative rounded-xl bg-[#1e1e1e] border border-neutral-800 overflow-hidden font-mono text-[11px] leading-relaxed ml-4">
+                <div class="bg-[#2d2d2d] px-4 py-2 border-b border-neutral-800 flex justify-between items-center text-neutral-400 select-none">
+                  <span>Response Body</span>
+                  <button onclick="copyRawCode(this)" class="hover:text-white flex items-center space-x-1">
+                    <i data-lucide="copy" class="h-3 w-3"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="p-4 text-[#e2e3dd] overflow-x-auto"><code>HTTP/1.1 202 Accepted
+Content-Type: application/json
+
+<span class="code-brace">{</span>
+  <span class="code-key">"status"</span>: <span class="code-string">"accepted"</span>,
+  <span class="code-key">"message"</span>: <span class="code-string">"Telemetry payload successfully queued for ingestion."</span>,
+  <span class="code-key">"correlation_id"</span>: <span class="code-string">"c1f71dfb-4a5f-442b-b6d4-8d4e13589b21"</span>
+<span class="code-brace">}</span></code></pre>
+              </div>
+            </div>
+
+            <!-- 400 Bad Request -->
+            <div class="space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="text-sm font-bold text-on-surface font-mono">400 Bad Request</span>
+              </div>
+              <p class="text-xs text-on-surface-variant pl-4">The payload structure was malformed, failed validation checks, or contained metrics outside boundaries.</p>
+              
+              <div class="relative rounded-xl bg-[#1e1e1e] border border-neutral-800 overflow-hidden font-mono text-[11px] leading-relaxed ml-4">
+                <div class="bg-[#2d2d2d] px-4 py-2 border-b border-neutral-800 flex justify-between items-center text-neutral-400 select-none">
+                  <span>Response Body</span>
+                  <button onclick="copyRawCode(this)" class="hover:text-white flex items-center space-x-1">
+                    <i data-lucide="copy" class="h-3 w-3"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="p-4 text-[#e2e3dd] overflow-x-auto"><code>HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+<span class="code-brace">{</span>
+  <span class="code-key">"status"</span>: <span class="code-string">"error"</span>,
+  <span class="code-key">"code"</span>: <span class="code-string">"invalid_payload"</span>,
+  <span class="code-key">"message"</span>: <span class="code-string">"The telemetry payload failed schema validation."</span>,
+  <span class="code-key">"errors"</span>: <span class="code-brace">[</span>
+    <span class="code-brace">{</span>
+      <span class="code-key">"field"</span>: <span class="code-string">"soil_metrics.ph"</span>,
+      <span class="code-key">"reason"</span>: <span class="code-string">"Expected a float value between 0.0 and 14.0, received 17.2"</span>
+    <span class="code-brace">}</span>
+  <span class="code-brace">]</span>
+<span class="code-brace">}</span></code></pre>
+              </div>
+            </div>
+
+            <!-- 401 Unauthorized -->
+            <div class="space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="text-sm font-bold text-on-surface font-mono">401 Unauthorized</span>
+              </div>
+              <p class="text-xs text-on-surface-variant pl-4">The authentication token is missing, expired, or incorrect.</p>
+              
+              <div class="relative rounded-xl bg-[#1e1e1e] border border-neutral-800 overflow-hidden font-mono text-[11px] leading-relaxed ml-4">
+                <div class="bg-[#2d2d2d] px-4 py-2 border-b border-neutral-800 flex justify-between items-center text-neutral-400 select-none">
+                  <span>Response Body</span>
+                  <button onclick="copyRawCode(this)" class="hover:text-white flex items-center space-x-1">
+                    <i data-lucide="copy" class="h-3 w-3"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="p-4 text-[#e2e3dd] overflow-x-auto"><code>HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+<span class="code-brace">{</span>
+  <span class="code-key">"status"</span>: <span class="code-string">"error"</span>,
+  <span class="code-key">"code"</span>: <span class="code-string">"authentication_failed"</span>,
+  <span class="code-key">"message"</span>: <span class="code-string">"The provided credentials are invalid or expired."</span>
+<span class="code-brace">}</span></code></pre>
+              </div>
+            </div>
+
+            <!-- 429 Too Many Requests -->
+            <div class="space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span class="text-sm font-bold text-on-surface font-mono">429 Too Many Requests</span>
+              </div>
+              <p class="text-xs text-on-surface-variant pl-4">The edge gateway has breached the default ingestion rate limit frequency.</p>
+              
+              <div class="relative rounded-xl bg-[#1e1e1e] border border-neutral-800 overflow-hidden font-mono text-[11px] leading-relaxed ml-4">
+                <div class="bg-[#2d2d2d] px-4 py-2 border-b border-neutral-800 flex justify-between items-center text-neutral-400 select-none">
+                  <span>Response Body</span>
+                  <button onclick="copyRawCode(this)" class="hover:text-white flex items-center space-x-1">
+                    <i data-lucide="copy" class="h-3 w-3"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="p-4 text-[#e2e3dd] overflow-x-auto"><code>HTTP/1.1 429 Too Many Requests
+Retry-After: 10
+Content-Type: application/json
+
+<span class="code-brace">{</span>
+  <span class="code-key">"status"</span>: <span class="code-string">"error"</span>,
+  <span class="code-key">"code"</span>: <span class="code-string">"rate_limit_exceeded"</span>,
+  <span class="code-key">"message"</span>: <span class="code-string">"Transaction limit exceeded. Maximum allowed frequency is 1 request per 10 seconds per device_id."</span>
+<span class="code-brace">}</span></code></pre>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Section 5: Alerts Engine -->
+        <section id="doc-alerts" class="space-y-6 scroll-mt-6 border-t border-outline-variant/10 pt-10">
+          <h3 class="text-2xl font-display font-extrabold text-on-surface">5. Webhook Engine & Visual Alert Payloads</h3>
+          
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Eden continuously processes incoming time-series data chunks against specific vegetative threshold templates. When a core agricultural metric falls outside configured safety boundaries, the Webhook Engine bypasses slow database queues to issue an immediate, automated visual alert payload via an HTTP <code>POST</code> call directly to registered user subscriber target URLs.
+          </p>
+
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant/80">Webhook Alert Payload Example</h4>
+            
+            <div class="relative rounded-xl bg-[#1e1e1e] border border-neutral-800 overflow-hidden font-mono text-xs leading-relaxed">
+              <div class="bg-[#2d2d2d] px-4 py-2 border-b border-neutral-800 flex justify-between items-center text-neutral-400 select-none">
+                <span>webhook_alert.json</span>
+                <button onclick="copyRawCode(this)" class="hover:text-white flex items-center space-x-1">
+                  <i data-lucide="copy" class="h-3 w-3"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="p-4 text-[#e2e3dd] overflow-x-auto"><code class="select-text"><span class="code-brace">{</span>
+  <span class="code-key">"event_id"</span>: <span class="code-string">"evt_9a823b1c-8ef2-4e4b-91cc-7d8bfa2e2609"</span>,
+  <span class="code-key">"event_type"</span>: <span class="code-string">"telemetry.threshold.breached"</span>,
+  <span class="code-key">"created_at"</span>: <span class="code-string">"2026-06-12T09:23:45Z"</span>,
+  <span class="code-key">"device_id"</span>: <span class="code-string">"8c227db0-d790-482a-a9a3-37ee5041a9cb"</span>,
+  <span class="code-key">"greenhouse_id"</span>: <span class="code-string">"tunnel-02-sector-b"</span>,
+  <span class="code-key">"alert_details"</span>: <span class="code-brace">{</span>
+    <span class="code-key">"severity"</span>: <span class="code-string">"CRITICAL"</span>,
+    <span class="code-key">"parameter"</span>: <span class="code-string">"soil_metrics.nitrogen_mg_kg"</span>,
+    <span class="code-key">"measured_value"</span>: <span class="code-number">12.4</span>,
+    <span class="code-key">"threshold_bound"</span>: <span class="code-string">"MINIMUM_WARN"</span>,
+    <span class="code-key">"threshold_value"</span>: <span class="code-number">25.0</span>,
+    <span class="code-key">"message"</span>: <span class="code-string">"Critical Low Soil Nitrogen detected inside Tunnel 02. Nitrogen level of 12.4 mg/kg is below the threshold of 25.0 mg/kg."</span>
+  <span class="code-brace">}</span>
+<span class="code-brace">}</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
